@@ -6,6 +6,26 @@
   padding: 16px;
 }
 
+.card-list--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-list__hint {
+  color: #999;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0 16px;
+  line-height: 1.6;
+}
+
+.card__no-data {
+  font-size: 0.82rem;
+  color: #aaa;
+  padding: 8px 0;
+}
+
 .card {
   background: #ffffff;
   border-radius: 10px;
