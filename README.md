@@ -1,16 +1,21 @@
-# React + Vite
+# Интерактивная карта с информацией о домах Санкт-Петербурга
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Идея
 
-Currently, two official plugins are available:
+При поиске квартиры появилась идея - почему бы не сделать интерактивную карту, на которой сразу будут выделяться жилые дома, промышленные зоны и другие точки притяжения. Дальше появилась идея сразу показывать тип дома (кирпичный, панельный, монолитный) с удобным скроллингом, чтобы можно было получать всю информацию не отрываясь от разглядывания карты
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Решение проблемы
 
-## React Compiler
+SPA (React) с интерактивной картой (OSM, leaflet), отрисовкой контура каждого здания (overpass api) и обогащение информации о каждом доме с бекенда. Большая часть информации уже приходит с overpass api (тип дома, серия дома, этажность и общая площадь), но во многом ее недостаточно, поэтому в директории parsers лежат парсеры которые подгружают информацию о улице и домах на ней из общедоступных источников (пока что только по городу Санкт-Петербург)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Задачи
 
-## Expanding the ESLint configuration
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- [x] Разработать MVP с подгрузкой базовой информации из overpass и отрисовкой в leaflet
+
+- [x] Разработать парсер для выгрузки информации из общедоступных источников
+
+- [ ] Обогатить данные полученной информацией
+
+- [ ] Задача со звездочкой - разработать свой reverse geocoding и убрать логику с фронтенда, формировать ответ на бекенде сразу же
+
