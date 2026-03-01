@@ -10,7 +10,7 @@ const MIN_ZOOM = 16;
 async function fetchBuildingsInBounds(bounds) {
   const sw = bounds.getSouthWest();
   const ne = bounds.getNorthEast();
-  const query = `[out:json][timeout:15];way(${sw.lat},${sw.lng},${ne.lat},${ne.lng})[building];out geom tags;`;
+  const query = `[out:json][timeout:15];way(${sw.lat},${sw.lng},${ne.lat},${ne.lng})[building~"^(apartments|residential)$"];out geom tags;`;
   const res = await fetch("https://overpass-api.de/api/interpreter", {
     method: "POST",
     body: query,
@@ -68,6 +68,46 @@ function buildingTitle(tags) {
     .join(", ") || "Здание";
 }
 
+// Priority: panel > brick > mixed > concrete > default
+const MATERIAL_STYLES = [
+  {
+    match: "panel",
+    normal:   { color: "#222", weight: 2, fillColor: "#888", fillOpacity: 0.25 },
+    selected: { color: "#000", weight: 3, fillColor: "#555", fillOpacity: 0.5 },
+  },
+  {
+    match: "brick",
+    normal:   { color: "#c0392b", weight: 2, fillColor: "#e74c3c", fillOpacity: 0.15 },
+    selected: { color: "#c0392b", weight: 3, fillColor: "#e74c3c", fillOpacity: 0.4 },
+  },
+  {
+    match: "mixed",
+    normal:   { color: "#e67e22", weight: 2, fillColor: "#f39c12", fillOpacity: 0.2 },
+    selected: { color: "#d35400", weight: 3, fillColor: "#f39c12", fillOpacity: 0.45 },
+  },
+  {
+    match: "concrete",
+    normal:   { color: "#888", weight: 2, fillColor: "#aaa", fillOpacity: 0.2 },
+    selected: { color: "#666", weight: 3, fillColor: "#999", fillOpacity: 0.45 },
+  },
+];
+
+const DEFAULT_STYLE = {
+  normal:   { color: "#e05", weight: 2, fillColor: "#e05", fillOpacity: 0.08 },
+  selected: { color: "#ff0000", weight: 3, fillColor: "#ff0000", fillOpacity: 0.3 },
+};
+
+function getBuildingStyle(tags, isSelected) {
+  const raw = [tags["building:material"], tags["building:cladding"]]
+    .filter(Boolean)
+    .join("; ")
+    .toLowerCase();
+
+  const matched = MATERIAL_STYLES.find((s) => raw.includes(s.match));
+  const style = matched ? matched : DEFAULT_STYLE;
+  return isSelected ? style.selected : style.normal;
+}
+
 export default function MapView({ buildings, selectedId, onBuildingsLoad, onSelect, loading, setLoading }) {
   return (
     <div className="map-wrapper">
@@ -84,11 +124,7 @@ export default function MapView({ buildings, selectedId, onBuildingsLoad, onSele
             <Polygon
               key={b.id}
               positions={b.polygon}
-              pathOptions={
-                isSelected
-                  ? { color: "#ff0000", weight: 3, fillOpacity: 0.3, fillColor: "#ff0000" }
-                  : { color: "#e05", weight: 2, fillOpacity: 0.08, fillColor: "#e05" }
-              }
+              pathOptions={getBuildingStyle(b.tags, isSelected)}
               eventHandlers={{ click: () => onSelect(b.id) }}
             >
               <Tooltip sticky>{buildingTitle(b.tags)}</Tooltip>
